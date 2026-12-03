@@ -1492,7 +1492,7 @@ export function install(rt) {
           const mode = body.mode === 'steer' ? 'steer' : 'queue'
           try {
             await rt.load()
-            await rt.sendUser({
+            const delivery = await rt.sendUser({
               sessionId: body.sessionId,
               ...(requestId !== undefined ? { requestId } : {}),
               ownerComposer: meta?.ownerComposer === true,
@@ -1503,6 +1503,17 @@ export function install(rt) {
               ],
               ...(files.length > 0 ? { files } : {}),
             })
+            // A prompt may still be in the live inbox when DSH accepts it.
+            // Verify its exact receiving part before the Web client clears its draft.
+            if (meta?.confirmSend && delivery.durable !== true
+              && (delivery.deferred || !await rt.confirmSessionFlushed(delivery.sessionId, delivery.requestId))) {
+              // The prompt already owns its staged attachments. Only dispatch failures
+              // below may put them back into the pool for another send.
+              return fail('Delivery could not be confirmed on disk. Check the conversation before resending.', 'bot/unavailable', {
+                requestId: delivery.requestId ?? requestId,
+                ...(claimedFiles.length || claimedImages.length ? { restageAttachments: true } : {}),
+              })
+            }
             return ok(true)
           } catch (error) {
             const now = Date.now()
@@ -1922,7 +1933,7 @@ export function install(rt) {
     const sessionId = resolveTarget()
     const admittedBefore = await rt.findAdmittedForSend?.({ ref, sessionId, requestId, callerSupplied })
     if (admittedBefore?.admitted === true) {
-      return { sessionId: admittedBefore.sessionId, alreadyAdmitted: true, durable: admittedBefore.durable === true }
+      return { sessionId: admittedBefore.sessionId, requestId, alreadyAdmitted: true, durable: admittedBefore.durable === true }
     }
     let blocks = content
     const hasFiles = Array.isArray(files) && files.length > 0
@@ -2012,7 +2023,7 @@ export function install(rt) {
       rt.clearCorruptSession?.(sessionId)
       accepted = true
       rt.noteSendPrompted?.(sessionId, requestId)
-      return { sessionId, alreadyAdmitted: false, durable: false }
+      return { sessionId, requestId, alreadyAdmitted: false, durable: false }
     } finally {
       if (registerOwner && !accepted) forgetOwnerPrompt(sessionId, requestId)
     }
@@ -2270,7 +2281,7 @@ export function install(rt) {
         let requestOrigin
         try { requestOrigin = new URL(request.url).origin } catch { requestOrigin = undefined }
         const endpoint = String(body?.endpoint ?? '')
-        const result = await handle(endpoint, body?.payload, request.signal, { requestOrigin })
+        const result = await handle(endpoint, body?.payload, request.signal, { requestOrigin, confirmSend: true })
         const headers = { 'content-type': 'application/json' }
         if (endpoint === 'session-trace' || endpoint === 'session-subagents') headers['cache-control'] = 'no-store'
         return new Response(JSON.stringify(result), { status: 200, headers })

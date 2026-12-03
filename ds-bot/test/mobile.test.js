@@ -58,7 +58,16 @@ function start(config = {}) {
       },
     },
     sessionTitle: { rename: async () => {} },
-    sessions: { flush: async () => {} },
+    sessions: {
+      get(id) {
+        const prompts = sent.filter(row => row.prompt?.sessionId === id)
+        if (!prompts.length) return undefined
+        return { id, snapshotEvents: () => prompts.map(({ prompt }) => ({
+          type: 'user/message', data: { source: { rpcId: prompt.requestId } },
+        })) }
+      },
+      flush: async () => true,
+    },
   })
   const routes = {}
   const register = ctx.connection.fetch.register
@@ -536,6 +545,50 @@ test('stop-chat ends a Bot own-chat turn, and answers false when nothing runs', 
   await emit(sessionId, user(1, 'go'))
   assert.equal((await call('stop-chat', { botId: chief })).value, true)
   await stop()
+})
+
+test('Web send acknowledges the receiving session only after its request is durable', async t => {
+  const { call, ctx, rt, sent, stop } = start()
+  t.after(stop)
+  const { chief } = await team(call)
+  const requestId = 'web-crash-retry'
+  const persisted = []
+  let allowFlush = false
+  ctx.sessions.flush = async session => {
+    if (allowFlush) persisted.push(session.id)
+    return allowFlush
+  }
+  const input = { sessionId: chief, requestId, text: 'Keep my message' }
+  const unconfirmed = await call('send', input)
+  assert.equal(unconfirmed.ok, false)
+  assert.equal(unconfirmed.error.details.requestId, requestId)
+  assert.deepEqual(persisted, [])
+  allowFlush = true
+  assert.equal((await call('send', input)).value, true)
+  assert.equal((await call('send', input)).value, true)
+  assert.deepEqual(persisted, [rt.chatOf(chief)])
+  assert.equal(sent.filter(row => row.prompt?.requestId === requestId).length, 1)
+
+  // A legacy caller can recover the generated key when admission is uncertain.
+  allowFlush = false
+  const legacy = { sessionId: chief, text: 'An older client' }
+  const attempt = await call('send', legacy)
+  assert.equal(attempt.ok, false)
+  const generated = attempt.error.details.requestId
+  assert.ok(generated)
+  allowFlush = true
+  assert.equal((await call('send', { ...legacy, requestId: generated })).value, true)
+  assert.equal(sent.filter(row => row.prompt?.requestId === generated).length, 1)
+
+  const photo = { mediaType: 'image/jpeg', data: Buffer.from('ffd8ffe000104a464946', 'hex').toString('base64') }
+  const stage = async () => (await call('stage-image', photo)).value.id
+  const withPhoto = { sessionId: chief, requestId: 'web-photo-retry', images: [await stage()] }
+  allowFlush = false
+  assert.equal((await call('send', withPhoto)).error.details.restageAttachments, true)
+  assert.equal((await call('send', { ...withPhoto, requestId: 'another-send' })).error.code, 'bot/stale')
+  allowFlush = true
+  assert.equal((await call('send', { ...withPhoto, images: [await stage()] })).value, true)
+  assert.equal(sent.filter(row => row.prompt?.requestId === withPhoto.requestId).length, 1)
 })
 
 test('a phone stages photos one by one, then send puts them in one message with the text', async () => {
