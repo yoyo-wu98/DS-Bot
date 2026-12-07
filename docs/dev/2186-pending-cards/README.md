@@ -28,7 +28,7 @@
 - **重评。** 三例均在原页面等待调整说明出现，再实际刷新复核。聊天预览撤回文件格式题；接口导入用 JSON、CSV 替换原选项；离线阅读保留 PDF、电子表格供用户选。三次用原卡 ID 重试都返回 `bot/stale`。[撤回](screens/withdraw-updated.png) · [替换](screens/replace-updated.png) · [缩小](screens/narrow-updated.png)
 - **多 Bot。** 在 Chief 的聊天点击两条「收到消息」，分别打开原生往来记录。Protocol 任务 #W1 从接口清单读出 CSV、JSON。Archive 任务 #W2 从存档规则读出 CSV、PDF。两份完成记录均投递给 Chief。原题保留「无需再选」和两份证据的交集 CSV。[Protocol 回报](screens/research-Protocol.png) · [Archive 回报](screens/research-Archive.png) · [Chief 最终记录](screens/research-verdict.png)
 
-**采集环境。** 2026 年 12 月 7 日，使用 `493ad9886` 及其上应用本补丁的候选版本（`ds-bot/` Git 树 `68487459956ac709eff01e603c476c2c20813c2c`）分别启动隔离的 DSH Web，以 Playwright 驱动本机 Chrome 无头实例。浏览器视口为 1100 × 890，设备像素比为 1。29 张 PNG 为 `page.screenshot()` 原始输出，GIF 仅将对应画面转成索引色并设置停留时间。所有讲解在图片外。最终补丁与采集代码的 `ds-bot/` 树相同。
+**采集环境。** 2026 年 12 月 7 日，使用 `493ad9886` 及其上应用本补丁的候选版本（`ds-bot/` Git 树 `68487459956ac709eff01e603c476c2c20813c2c`）分别启动隔离的 DSH Web，以 Playwright 驱动本机 Chrome 无头实例。浏览器视口为 1100 × 890，设备像素比为 1。29 张 PNG 为 `page.screenshot()` 原始输出，GIF 仅将对应画面转成索引色并设置停留时间。所有讲解在图片外。随后用仓库生成器补上了 Host 的 TypeScript 接口声明，12 项契约检查通过。运行时 JS 与采集时一致。
 
 ## 显示和重评规则
 
