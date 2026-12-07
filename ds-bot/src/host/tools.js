@@ -1996,7 +1996,7 @@ export function install(rt) {
     name: 'ask_user',
     description: 'Show the user a short multiple-choice question card in the chat (in your own chat, the user can also type their own answer). Group cards accept listed choices only; do not set allowCustom in a group. Calling it ends your turn; the chosen answer arrives later as the user\'s next message.',
     parameters: {
-      revises: { type: 'string', description: 'Optional. After a later answer or a research result changes a still-open decision in your own work, pass its exact card ID. Explain the evidence in detail. Supply the complete new choices, or explicitly pass an empty array to withdraw the question. Leave unrelated decisions open.' },
+      revises: { type: 'string', description: 'ID of your pending decision to update. Give the reason in detail and all new options, or [] to withdraw.' },
       question: { type: 'string', required: true, description: 'One short question' },
       options: {
         type: 'array',
