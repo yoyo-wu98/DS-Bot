@@ -11,7 +11,7 @@ import { useCloseLayer, useEscape } from './overlay-hooks.js'
 import { CheckIcon, ChevronRightIcon, CloseIcon } from './icons.js'
 import { Elapsed } from './cells.js'
 import { ApprovalCard, ComputerAppApprovalCard } from './member-status.js'
-import { PendingQuestion } from './questions.js'
+import { PendingQuestion, pendingCardById } from './questions.js'
 import { PendingView } from './widget-cell.js'
 import { SecretCard } from './secret-card.js'
 import { ConnectorCard, MailSendCard } from './connectors.js'
@@ -49,8 +49,8 @@ function hasOwnAction(item, bot, roster, hooks) {
   switch (item.kind) {
     case 'approval': return Boolean(bot && hooks.approvals.some(entry => entry.id === item.ref))
     case 'computer': return Boolean(bot && hooks.asks[item.ref])
-    case 'question': return Boolean(roster.questions?.[item.sessionId])
-    case 'view': return Boolean(roster.views?.[item.sessionId])
+    case 'question': return Boolean(pendingCardById(roster.questions?.[item.sessionId], item.ref))
+    case 'view': return Boolean(pendingCardById(roster.views?.[item.sessionId], item.ref))
     case 'secret': return Boolean(bot && secretRequestOf(roster, item))
     case 'connector': return Boolean(bot && (roster.connectorRequests?.[item.botId] ?? []).some(entry => entry.id === item.ref))
     case 'mail': return Boolean(bot && (roster.mailRequests?.[item.botId] ?? []).some(entry => entry.id === item.ref))
@@ -142,11 +142,11 @@ function ItemBody({ item, bot, summary, roster, actions, hooks }) {
         : compact('Open in chat', open)
     }
     case 'question': {
-      const question = roster.questions?.[item.sessionId]
+      const question = pendingCardById(roster.questions?.[item.sessionId], item.ref)
       return question ? h(PendingQuestion, { sessionId: item.sessionId, question, actions, inline: true, enterToSend: sendsOnEnter(roster.prefs) }) : compact('Open in chat', open)
     }
     case 'view': {
-      const view = roster.views?.[item.sessionId]
+      const view = pendingCardById(roster.views?.[item.sessionId], item.ref)
       return view ? h(PendingView, { sessionId: item.sessionId, view, actions, inline: true }) : compact('Open in chat', open)
     }
     case 'secret': {

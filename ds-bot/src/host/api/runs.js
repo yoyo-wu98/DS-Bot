@@ -2647,7 +2647,10 @@ export function createRunCoordinator(rt, auth) {
   function dispose() {
     disposed = true
     if (rt.reconcileApiRuns === reconcileInterruptedApiRunsAsync) rt.reconcileApiRuns = undefined
-    if (rt.onApiCardClosed === onApiCardClosed) rt.onApiCardClosed = undefined
+    if (rt.onApiCardClosed === onApiCardClosed) {
+      rt.onApiCardClosed = undefined
+      rt.apiHasPendingCard = undefined
+    }
     if (rt.prepareApiGroupPrompt === prepareApiGroupPrompt) rt.prepareApiGroupPrompt = undefined
     if (rt.stopBlockedPartRuns === stopBlockedPartRuns) rt.stopBlockedPartRuns = undefined
     detachListeners()
@@ -2671,6 +2674,12 @@ export function createRunCoordinator(rt, auth) {
   }
 
   rt.reconcileApiRuns = reconcileInterruptedApiRunsAsync
+  rt.apiHasPendingCard = cardId => {
+    for (const tracker of active.values()) {
+      if (!isTerminal(tracker.run.status) && tracker.run.pendingAction?.actionId === cardId) return true
+    }
+    return false
+  }
   rt.onApiCardClosed = onApiCardClosed
   rt.prepareApiGroupPrompt = prepareApiGroupPrompt
   rt.stopBlockedPartRuns = stopBlockedPartRuns

@@ -1,0 +1,134 @@
+{
+  "product": "DS Bot Web",
+  "pluginTree": "68487459956ac709eff01e603c476c2c20813c2c",
+  "model": "local scripted provider",
+  "viewport": [
+    1100,
+    890
+  ],
+  "deviceScaleFactor": 1,
+  "basic": {
+    "answers": [
+      {
+        "title": "用哪种格式？",
+        "selected": [
+          "表格交付"
+        ]
+      },
+      {
+        "title": "哪天交付？",
+        "selected": [
+          "周五交付"
+        ]
+      }
+    ],
+    "pending": 0,
+    "firstCardId": "67d0e135-5933-47fc-a9a2-aa13b5cedd1c",
+    "afterReload": "67d0e135-5933-47fc-a9a2-aa13b5cedd1c",
+    "bothLetters": [
+      "A",
+      "B",
+      "A",
+      "B"
+    ],
+    "originalLabelLeft": 351,
+    "twoCardsLabelLeft": 351
+  },
+  "pendingAfterAmbiguousGlobalA": 2,
+  "reassessment": [
+    {
+      "scenario": "withdraw",
+      "answer": "只在聊天里预览",
+      "remainingOptions": [],
+      "closedCard": {
+        "kind": "withdrawn",
+        "reason": "你选择了聊天预览，无需生成文件，因此不用再选交付格式。"
+      },
+      "lateAnswerError": "bot/stale",
+      "visibleBeforeReload": true,
+      "verifiedAfterReload": true
+    },
+    {
+      "scenario": "replace",
+      "answer": "导入接口",
+      "remainingOptions": [
+        "JSON",
+        "CSV"
+      ],
+      "closedCard": {
+        "kind": "revised",
+        "reason": "你选择了接口导入。这个示例接口只接收 JSON 和 CSV，请在这两种格式中选择。"
+      },
+      "lateAnswerError": "bot/stale",
+      "visibleBeforeReload": true,
+      "verifiedAfterReload": true
+    },
+    {
+      "scenario": "narrow",
+      "answer": "离线阅读",
+      "remainingOptions": [
+        "PDF",
+        "电子表格"
+      ],
+      "closedCard": {
+        "kind": "revised",
+        "reason": "你选择了离线阅读。在线网页需要联网，剩下的两种格式都可离线打开。"
+      },
+      "lateAnswerError": "bot/stale",
+      "visibleBeforeReload": true,
+      "verifiedAfterReload": true
+    }
+  ],
+  "research": {
+    "reports": [
+      {
+        "source": "Protocol",
+        "transcript": "今天 16:13\nChief#W1\n\n请核对接口清单中的导入格式。\n\nProtocol#W1已完成\n\n接口清单核实完毕，导入端只接收 CSV、JSON。",
+        "deliveredToChief": true
+      },
+      {
+        "source": "Archive",
+        "transcript": "今天 16:13\nChief#W2\n\n请核对存档规则中的留存格式。\n\nArchive#W2已完成\n\n存档规则核实完毕，留存端只接受 CSV、PDF。",
+        "deliveredToChief": true
+      }
+    ],
+    "reviewed": {
+      "kind": "withdrawn",
+      "reason": "Protocol 核实导入端只接收 CSV、JSON；Archive 核实存档端只接受 CSV、PDF。两者共同支持的只有 CSV，格式已确定，无需再选。"
+    },
+    "researchers": [
+      "Protocol",
+      "Archive"
+    ],
+    "pending": 0
+  },
+  "baselineCommit": "493ad9886dbee68a91b0fdce55fa354130f08dc1",
+  "sampleDate": "2026-12-07",
+  "baseline": {
+    "pending": [
+      "用哪种格式？"
+    ],
+    "oldCardSubmit": "bot/stale",
+    "concurrentWorkProbe": {
+      "active": "B",
+      "recordA": "dismissed",
+      "waits": [
+        [
+          "cancelled"
+        ],
+        [
+          "open"
+        ]
+      ],
+      "answerA": "bot/stale",
+      "deliveredA": 0
+    }
+  },
+  "scopedTests": {
+    "files": 12,
+    "tests": 301,
+    "passed": 301,
+    "failed": 0,
+    "skipped": 0
+  }
+}

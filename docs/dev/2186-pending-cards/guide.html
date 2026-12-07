@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DS Bot 待答卡验收 · #2186</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#242b33;background:#f8f9fa;font:16px/1.55 system-ui,-apple-system,"PingFang SC",sans-serif}main{max-width:1480px;margin:auto;padding:20px clamp(14px,3vw,44px) 28px}h1{font-size:clamp(23px,2.4vw,32px);line-height:1.35;margin:0}header p{margin:5px 0 16px;color:#505a65;font-size:15px}.layout{display:grid;grid-template-columns:minmax(235px,300px) minmax(0,1fr);gap:clamp(15px,3vw,36px);align-items:start}aside{padding:12px 0}label,.count,dt{display:block;color:#59636c;font-size:14px}select,button{font:inherit;border:1px solid #aeb8c2;background:white;color:#243340;border-radius:6px;padding:7px 10px}select{width:100%;margin:6px 0 23px}button:enabled,select{cursor:pointer}button:disabled{opacity:.42}.count{font-variant-numeric:tabular-nums}h2{font-size:22px;line-height:1.35;margin:8px 0}#detail{min-height:4.7em;margin:8px 0 14px}.controls{display:flex;flex-wrap:wrap;gap:6px}#next:enabled{background:#164f59;color:white;border-color:#164f59}dl{margin:22px 0 12px;border-top:1px solid #d5dadf;padding-top:12px}dt{font-weight:650;margin-top:8px}dd{margin:4px 0 10px}a{color:#145963;text-underline-offset:3px}aside footer{display:flex;flex-wrap:wrap;gap:14px;margin-top:22px}figure{margin:0}figure a{display:block;background:white;border:1px solid #d9dee2;border-radius:5px;overflow:hidden}figure img{display:block;width:100%;height:auto}figcaption{font-size:14px;color:#54606b;margin-top:5px}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #326cbd;outline-offset:3px}@media(max-width:780px){main{padding:12px}.layout{display:flex;flex-direction:column;gap:10px}aside,figure{width:100%}select{margin-bottom:10px}#detail{min-height:0}dl{margin:10px 0}aside footer{margin-top:5px}}
+</style>
+<main>
+<header><h1>DS Bot 待答卡验收</h1><p>2026-12-07 · macOS · DS Bot Web · 脚本模型和本地样例。逐步查看原始截图，也可播放单项 GIF。</p></header>
+<div class="layout"><aside>
+<label for="case">选择验收项</label><select id="case"></select>
+<section aria-live="polite"><div class="count" id="count"></div><h2 id="heading"></h2><p id="detail"></p></section>
+<div class="controls"><button id="prev">上一步</button><button id="next">下一步</button><button id="play">慢速播放</button></div>
+<dl><dt>通过条件</dt><dd id="check"></dd><dt>实测记录</dt><dd id="assertion"></dd></dl>
+<footer><a id="gif">打开本项 GIF</a><a href="screens/baseline-second.png">补丁前对照原图</a><a href="README.md">补丁说明</a></footer>
+</aside><figure><a id="original" title="打开原始 PNG"><img id="frame" width="1100" height="890" alt=""></a><figcaption>DS Bot Web 完整视口，1100 × 890。点击截图可查看原始尺寸。</figcaption></figure></div>
+</main>
+<script type="application/json" id="evidence">[{"slug": "01-two-cards", "title": "第二题出现，旧卡仍可选", "check": "两张卡都有 A/B，第一题的选项文字保持对齐。", "assertion": "浏览器读取到 A、B、A、B。第一题的选项文字左边界两次都是 351 CSS 像素。两个问题都还在 Host 的待答队列。", "gif": "demos/01-two-cards.gif", "steps": [{"image": "screens/basic-first.png", "title": "先看日期题", "body": "记住左边的 A/B 和「周五交付」的位置。先不回答它。", "seconds": 6}, {"image": "screens/basic-asking.png", "title": "发起格式题", "body": "输入框里是下一条消息，日期题还开着。发送这条消息。", "seconds": 5}, {"image": "screens/basic-both.png", "title": "核对两张卡", "body": "上方仍能选周三或周五，下方可以选表格或文档。两题各自从 A 编号。", "seconds": 9}]}, {"slug": "02-reverse", "title": "先回答新卡，再回头答旧卡", "check": "每个答案都要回到它所属的问题。", "assertion": "Host 依次记录「用哪种格式？ → 表格交付」和「哪天交付？ → 周五交付」，最后待答数为 0。", "gif": "demos/02-reverse.gif", "steps": [{"image": "screens/basic-both.png", "title": "先让两题都待答", "body": "日期题先出现。接下来先回答下方的格式题。", "seconds": 6}, {"image": "screens/basic-hover.png", "title": "选择表格交付", "body": "鼠标移到下方的 A「表格交付」，随后点击。", "seconds": 5}, {"image": "screens/basic-pre-refresh.png", "title": "确认日期题还可以答", "body": "格式已经记为「表格交付」，上方日期仍有两个可点选项。", "seconds": 7}, {"image": "screens/basic-answered.png", "title": "回头回答日期", "body": "这次运行随后刷新页面，再按 B。聊天里可以分别看到「表格交付」和「周五交付」。", "seconds": 9}]}, {"slug": "03-reload", "title": "刷新后，接着回答原来的问题", "check": "已回答的格式和待答的日期都应恢复。", "assertion": "浏览器实际执行 reload。刷新前后比较了日期卡的完整 ID，两次相同；刷新后也成功提交了这张卡。", "gif": "demos/03-reload.gif", "steps": [{"image": "screens/basic-pre-refresh.png", "title": "刷新之前", "body": "格式已选，日期待定。记住日期题和它的两个选项。", "seconds": 6}, {"image": "screens/basic-retained.png", "title": "刷新之后", "body": "重新加载完成。上方还是同一道日期题，下方保留已选的格式。刷新这个动作本身没有画内标注。", "seconds": 8}, {"image": "screens/basic-answered.png", "title": "验证它仍可提交", "body": "按 B 选择周五。日期和之前的格式各留下自己的答复。", "seconds": 8}]}, {"slug": "04-keys", "title": "多卡和单卡如何响应字母键", "check": "两题都开着时按 A 应保留两题。只剩一题时按 B 应答中它。", "assertion": "在输入框外实际按键。按 A 后 Host 仍有两张卡。鼠标答完格式后，按 B 将日期记为周五。按键本身以测试记录核对。", "gif": "demos/04-keys.gif", "steps": [{"image": "screens/basic-before-key-a.png", "title": "两题都在，按 A", "body": "两张卡都有 A。焦点在输入框外，按一次键盘 A。", "seconds": 6}, {"image": "screens/basic-both.png", "title": "按 A 后检查待答数", "body": "画面仍有两张卡，Host 待答数仍为 2。画面相同就是预期。", "seconds": 6}, {"image": "screens/basic-retained.png", "title": "只剩日期题，按 B", "body": "先点选格式，刷新后只剩日期题可以回答。在输入框外按 B。", "seconds": 7}, {"image": "screens/basic-answered.png", "title": "核对 B 对应的答案", "body": "日期记为「周五交付」，格式先前选择的「表格交付」仍在。", "seconds": 8}]}, {"slug": "05-withdraw", "title": "只在聊天里预览，撤回格式题", "check": "原卡显示「无需再选」和原因；没有待答格式题。", "assertion": "原版本提交返回 bot/stale。Host 待答数为 0，原卡记录 withdrawn。 结果分别在原页面和刷新后核对。", "gif": "demos/05-withdraw.gif", "steps": [{"image": "screens/withdraw-original.png", "title": "先把格式留作待定", "body": "原题有三个选项：PDF、在线网页、电子表格。此时还没有给出使用场景。", "seconds": 6}, {"image": "screens/withdraw-before.png", "title": "再问使用场景", "body": "第二题出现。先前的三个格式仍可选择。", "seconds": 6}, {"image": "screens/withdraw-focus.png", "title": "回答后一道题", "body": "本次在第二题选择「只在聊天里预览」。", "seconds": 6}, {"image": "screens/withdraw-updated.png", "title": "回到原来的决定", "body": "原卡显示「无需再选」和原因；没有待答格式题。", "seconds": 9}, {"image": "screens/withdraw-after.png", "title": "刷新后复核", "body": "原卡显示「无需再选」和原因；没有待答格式题。", "seconds": 7}]}, {"slug": "06-replace", "title": "需要导入接口，替换可选格式", "check": "原卡显示「已更新」。示例接口要求选择 JSON 或 CSV。", "assertion": "原版本提交返回 bot/stale。Host 的待答选项恰为 JSON、CSV。 结果分别在原页面和刷新后核对。", "gif": "demos/06-replace.gif", "steps": [{"image": "screens/replace-original.png", "title": "先把格式留作待定", "body": "原题有三个选项：PDF、在线网页、电子表格。此时还没有给出使用场景。", "seconds": 6}, {"image": "screens/replace-before.png", "title": "再问使用场景", "body": "第二题出现。先前的三个格式仍可选择。", "seconds": 6}, {"image": "screens/replace-focus.png", "title": "回答后一道题", "body": "本次在第二题选择「导入接口」。", "seconds": 6}, {"image": "screens/replace-updated.png", "title": "回到原来的决定", "body": "原卡显示「已更新」。示例接口要求选择 JSON 或 CSV。", "seconds": 9}, {"image": "screens/replace-after.png", "title": "刷新后复核", "body": "原卡显示「已更新」。示例接口要求选择 JSON 或 CSV。", "seconds": 7}]}, {"slug": "07-narrow", "title": "需要离线阅读，缩小选择范围", "check": "原卡说明在线网页需要联网。新卡只留下 PDF 和电子表格。", "assertion": "原版本提交返回 bot/stale。Host 的待答选项恰为 PDF、电子表格。 结果分别在原页面和刷新后核对。", "gif": "demos/07-narrow.gif", "steps": [{"image": "screens/narrow-original.png", "title": "先把格式留作待定", "body": "原题有三个选项：PDF、在线网页、电子表格。此时还没有给出使用场景。", "seconds": 6}, {"image": "screens/narrow-before.png", "title": "再问使用场景", "body": "第二题出现。先前的三个格式仍可选择。", "seconds": 6}, {"image": "screens/narrow-focus.png", "title": "回答后一道题", "body": "本次在第二题选择「离线阅读」。", "seconds": 6}, {"image": "screens/narrow-updated.png", "title": "回到原来的决定", "body": "原卡说明在线网页需要联网。新卡只留下 PDF 和电子表格。", "seconds": 9}, {"image": "screens/narrow-after.png", "title": "刷新后复核", "body": "原卡说明在线网页需要联网。新卡只留下 PDF 和电子表格。", "seconds": 7}]}, {"slug": "08-research", "title": "两个研究员回报后，原题无需再选", "check": "从两份独立回报核对，既能导入又能存档的格式只有 CSV。", "assertion": "DSH 执行了两次委派与两次文件读取。两条完成记录均已送达 Chief。原题记录 withdrawn，最终待答数为 0。", "gif": "demos/08-research.gif", "steps": [{"image": "screens/research-before.png", "title": "把格式留待核实", "body": "Chief 的原题可选 PDF、JSON 或 CSV。", "seconds": 6}, {"image": "screens/research-delegated.png", "title": "Chief 派出两个任务", "body": "同一会话里，Chief 把导入要求派给 Protocol，把存档要求派给 Archive。", "seconds": 7}, {"image": "screens/research-Protocol.png", "title": "打开 Protocol 的回报", "body": "在 Chief 的消息记录中打开这段对话。#W1 的答复写明导入端只接收 CSV、JSON。", "seconds": 8}, {"image": "screens/research-Archive.png", "title": "打开 Archive 的回报", "body": "#W2 的答复写明留存端只接受 CSV、PDF。把它与上一份答复对照。", "seconds": 8}, {"image": "screens/research-verdict.png", "title": "回到 Chief 核对原题", "body": "CSV 同时满足两个条件。原卡显示「无需再选」并留下原因，聊天里保留了两次回报。", "seconds": 10}]}]</script>
+<script>
+const chapters=JSON.parse(document.getElementById('evidence').textContent);
+const byId=id=>document.getElementById(id);
+const select=byId('case');
+const initial=chapters.findIndex(chapter=>chapter.slug===location.hash.slice(1));
+let chapterIndex=Math.max(0,initial);
+let stepIndex=0;
+let timer=null;
+for(const chapter of chapters) select.add(new Option(chapter.title,chapter.slug));
+function stop(){
+  if(timer!==null)window.clearTimeout(timer);
+  timer=null;
+  byId('play').textContent='慢速播放';
+}
+function paint(){
+  const chapter=chapters[chapterIndex];
+  const step=chapter.steps[stepIndex];
+  select.value=chapter.slug;
+  byId('count').textContent='步骤 '+(stepIndex+1)+' / '+chapter.steps.length;
+  byId('heading').textContent=step.title;
+  byId('detail').textContent=step.body;
+  byId('check').textContent=chapter.check;
+  byId('assertion').textContent=chapter.assertion;
+  byId('frame').src=step.image;
+  byId('frame').alt=chapter.title+' · '+step.title;
+  byId('original').href=step.image;
+  byId('gif').href=chapter.gif;
+  byId('prev').disabled=stepIndex===0;
+  byId('next').disabled=stepIndex===chapter.steps.length-1;
+}
+function schedule(){
+  const steps=chapters[chapterIndex].steps;
+  byId('play').textContent='暂停';
+  timer=window.setTimeout(()=>{
+    if(stepIndex+1===steps.length){stop();return;}
+    stepIndex++;
+    paint();
+    schedule();
+  },steps[stepIndex].seconds*1000);
+}
+select.onchange=()=>{
+  stop();
+  chapterIndex=select.selectedIndex;
+  stepIndex=0;
+  history.replaceState(null,'','#'+chapters[chapterIndex].slug);
+  paint();
+};
+byId('prev').onclick=()=>{stop();stepIndex--;paint();};
+byId('next').onclick=()=>{stop();stepIndex++;paint();};
+byId('play').onclick=()=>{
+  if(timer!==null){stop();return;}
+  if(stepIndex+1===chapters[chapterIndex].steps.length){stepIndex=0;paint();}
+  schedule();
+};
+paint();
+</script>
+</html>
